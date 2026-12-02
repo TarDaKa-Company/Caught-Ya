@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Caught Ya poster 3</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .bgshape { position: absolute; left: -160px; top: -120px; width: 760px; height: 1000px; border-radius: 50%; background: var(--bg-deep); }
+  .p1 { left: 70px; top: 96px; transform: rotate(-5deg); }
+  .p2 { left: 330px; top: 70px; transform: rotate(4deg); z-index: 2; }
+  .right { position: absolute; left: 700px; top: 70px; width: 510px; }
+  h2 { font-size: 64px; line-height: 1; margin-top: 22px; }
+  .lede { font-size: 19px; font-weight: 700; color: var(--ink-soft); line-height: 1.45; margin-top: 16px; }
+  .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; }
+  .feat { padding: 16px 18px; }
+  .feat .ic { width: 40px; height: 40px; border-radius: 12px; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; }
+  .feat .ic svg { width: 22px; height: 22px; }
+  .feat b { display: block; font-size: 18px; font-weight: 900; margin-top: 12px; }
+  .feat span { display: block; font-size: 15px; font-weight: 600; color: var(--ink-soft); line-height: 1.4; margin-top: 4px; }
+  .sticker { position: absolute; z-index: 4; font-size: 26px; padding: 9px 20px; border-radius: 16px; border: 3.5px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
+</style>
+</head>
+<body>
+  <div class="bgshape"></div>
+  <div class="confetti" style="left:640px;top:60px;background:var(--yellow);transform:rotate(25deg)"></div>
+  <div class="confetti" style="left:1220px;top:660px;background:var(--pink);transform:rotate(-30deg)"></div>
+  <div class="dot" style="left:40px;top:660px;width:24px;height:24px;background:var(--teal)"></div>
+
+  <div class="phone p1"><div class="screen"><img class="shot" src="screens/group.png"></div></div>
+  <div class="phone p2"><div class="screen"><img class="shot" src="screens/host.png"></div></div>
+  <div class="sticker display" style="left:430px;top:650px;background:var(--pink);transform:rotate(-5deg)">Game on!</div>
+
+  <div class="right">
+    <span class="chip">Friend groups</span>
+    <h2 class="display">Your crew,<br>one tap away.</h2>
+    <p class="lede">Sign in once and save your name and selfie. Make a group for the people you play with, and any of them can start the next game.</p>
+    <div class="feats">
+      <div class="card feat">
+        <div class="ic" style="background:var(--yellow)"><svg viewBox="0 0 24 24" fill="none" stroke="#221F2B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg></div>
+        <b>Sign in with Google</b><span>Your account keeps your groups on every phone.</span>
+      </div>
+      <div class="card feat">
+        <div class="ic" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#221F2B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></div>
+        <b>Selfie saved once</b><span>Join any room without retyping your name.</span>
+      </div>
+      <div class="card feat">
+        <div class="ic" style="background:var(--lilac)"><svg viewBox="0 0 24 24" fill="none" stroke="#221F2B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg></div>
+        <b>Invite by link or QR</b><span>Share the code and friends are in.</span>
+      </div>
+      <div class="card feat">
+        <div class="ic" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="#221F2B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg></div>
+        <b>Anyone starts a game</b><span>The whole group sees it live and joins in one tap.</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

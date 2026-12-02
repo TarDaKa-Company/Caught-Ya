@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap');
+
+:root {
+  --bg: #CFEDE8;
+  --bg-deep: #B4E2DA;
+  --teal: #5CC6B4;
+  --teal-dark: #3AA897;
+  --pink: #F7B6C9;
+  --yellow: #FCE08A;
+  --lilac: #C9B8F0;
+  --sky: #9FD3F5;
+  --ink: #221F2B;
+  --ink-soft: #4B4660;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { width: 1280px; height: 750px; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  font-family: 'Nunito', sans-serif;
+  color: var(--ink);
+  position: relative;
+}
+
+.display { font-family: 'Lilita One', sans-serif; font-weight: 400; letter-spacing: .5px; }
+
+/* Brand pieces */
+.chip {
+  display: inline-block;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  padding: 7px 18px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.ya {
+  display: inline-block;
+  background: var(--teal);
+  color: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  padding: 0 18px 4px;
+  box-shadow: 0 6px 0 var(--ink);
+}
+.card {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+/* Phone */
+.phone {
+  position: absolute;
+  width: 268px;
+  height: 564px;
+  border: 7px solid var(--ink);
+  border-radius: 46px;
+  background: var(--ink);
+  box-shadow: 0 10px 0 var(--ink), 0 30px 50px rgba(34, 31, 43, .18);
+  overflow: hidden;
+}
+.phone .screen {
+  position: absolute;
+  inset: 0;
+  border-radius: 39px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.phone .screen > img.shot {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  height: auto;
+}
+.phone .notch {
+  position: absolute;
+  top: 9px; left: 50%;
+  transform: translateX(-50%);
+  width: 84px; height: 24px;
+  background: var(--ink);
+  border-radius: 999px;
+  z-index: 3;
+}
+
+/* Confetti */
+.confetti { position: absolute; width: 16px; height: 26px; border-radius: 4px; border: 2.5px solid var(--ink); }
+.dot { position: absolute; border-radius: 50%; border: 2.5px solid var(--ink); }

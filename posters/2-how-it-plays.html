@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Caught Ya poster 2</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  h2 { position: absolute; left: 70px; top: 38px; font-size: 54px; line-height: 1; }
+  h2 .ya { font-size: 46px; padding: 0 14px 3px; border-radius: 14px; box-shadow: 0 5px 0 var(--ink); }
+  .lede { position: absolute; right: 70px; top: 46px; width: 380px; font-size: 18px; font-weight: 700; color: var(--ink-soft); line-height: 1.45; text-align: right; }
+  .col { position: absolute; top: 122px; width: 340px; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); font-size: 24px; vertical-align: middle; }
+  .step { font-size: 36px; margin-left: 10px; vertical-align: middle; }
+  .col p { margin-top: 12px; font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--ink-soft); height: 50px; }
+  .col .phone { left: 36px; top: 124px; transform: scale(.85); transform-origin: top center; }
+  .band { position: absolute; left: 0; right: 0; top: 520px; bottom: 0; background: var(--bg-deep); }
+  .snap-photo { position: absolute; left: 13px; top: 175px; width: 228px; height: 268px; border-radius: 10px; object-fit: cover; filter: brightness(.46); }
+  .flash { position: absolute; left: 13px; top: 175px; width: 228px; height: 268px; border-radius: 10px; }
+</style>
+</head>
+<body>
+  <div class="band"></div>
+  <div class="confetti" style="left:1220px;top:170px;background:var(--pink);transform:rotate(25deg)"></div>
+  <div class="confetti" style="left:410px;top:120px;background:var(--yellow);transform:rotate(-30deg)"></div>
+  <div class="dot" style="left:820px;top:130px;width:20px;height:20px;background:var(--lilac)"></div>
+
+  <h2 class="display">How a round of <span class="ya">Caught Ya!</span> plays</h2>
+  <p class="lede">Every round has a new prompt and a secret author. Your phone is your only clue.</p>
+
+  <div class="col" style="left:70px">
+    <span class="num display" style="background:var(--yellow)">1</span><span class="step display">Write</span>
+    <p>Everyone answers the prompt. One answer gets picked, anonymously.</p>
+    <div class="phone"><div class="screen"><img class="shot" src="screens/prompt.png"></div></div>
+  </div>
+
+  <div class="col" style="left:470px">
+    <span class="num display" style="background:var(--pink)">2</span><span class="step display">Snap</span>
+    <p>Sneak photos of three friends you suspect, and tag who's in each one.</p>
+    <div class="phone"><div class="screen">
+      <img class="shot" src="screens/tag.png">
+      <img class="snap-photo" src="screens/snap_jordan.jpg">
+    </div></div>
+  </div>
+
+  <div class="col" style="left:870px">
+    <span class="num display" style="background:var(--teal)">3</span><span class="step display">Reveal</span>
+    <p>Find out who wrote it, then vote for the snap that made you laugh most.</p>
+    <div class="phone"><div class="screen"><img class="shot" src="screens/vote.png"></div></div>
+  </div>
+</body>
+</html>

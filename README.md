@@ -1,1 +1,245 @@
-# Caught-Ya
+# Caught Ya!
+
+In-person party photo game. Flutter (Android, iPhone, web) + Supabase.
+
+## Run
+
+**Demo mode** (no backend; one phone vs simulated players):
+
+```bash
+flutter run -d chrome
+```
+
+**Online mode** against local Supabase (needs Docker Desktop running). First time only,
+create the local cleanup secret and seed (both are git-ignored):
+
+```bash
+S=$(openssl rand -hex 24); printf 'CLEANUP_SECRET=%s\nGOOGLE_CLIENT_ID=\nGOOGLE_CLIENT_SECRET=\n' "$S" > supabase/.env; printf "select vault.create_secret('http://kong:8000/functions/v1/cleanup-photos', 'cleanup_url');\nselect vault.create_secret('%s', 'cleanup_secret');\n" "$S" > supabase/seed.sql
+```
+
+```bash
+supabase start -x studio,imgproxy,vector,logflare,supavisor,postgres-meta
+```
+
+```bash
+flutter run -d chrome --web-port 8765 --dart-define=SUPABASE_URL=http://127.0.0.1:54321 --dart-define=SUPABASE_PUBLISHABLE_KEY=<PUBLISHABLE_KEY from supabase status>
+```
+
+Add `--dart-define=TEST_MODE=true` to a release or web build to get **Continue as test
+player** on the sign-in screen and test photos when there's no camera (debug builds always
+have both).
+
+Add `--dart-define=GOOGLE_SIGN_IN=false` while the Google keys in `supabase/.env` are empty:
+the sign-in screen then hides the Google button and makes the test player the main button.
+Pages opened by a Wi-Fi address (like the phone link) always hide it, because Google only
+returns sign-ins to localhost or a real domain.
+
+Fill a room from one device with bot players:
+
+```bash
+SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_PUBLISHABLE_KEY=<key> dart run tool/bots.dart <ROOM_CODE> 3
+```
+
+Or let a bot host a room that runs itself (prints the code; moves on every 8 s), and join it
+as the 4th player to watch a whole session through to the album:
+
+```bash
+SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_PUBLISHABLE_KEY=<key> dart run tool/bots.dart host 3 8
+```
+
+Or add bots to one of your groups (the invite code is on the group screen). They join the
+group, then join its next game as soon as a member starts one:
+
+```bash
+SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_PUBLISHABLE_KEY=<key> dart run tool/bots.dart group <INVITE_CODE> 3
+```
+
+## Accounts and groups
+
+- **Sign in with Google.** Everyone signs in before playing. Debug and `TEST_MODE` builds
+  also offer **Continue as test player** (an anonymous login).
+- **Profile:** name and selfie, set once after the first sign-in and editable from the
+  avatar on the home screen. Each room still gets its own copy of the selfie, so the room
+  photo rules and cleanup are unchanged. Profile selfies live in the private `profiles`
+  bucket and are visible only to people who share a group or a room with you.
+- **Groups:** a named crew with an 8-letter invite code, link and QR. Any member can
+  **Start a game**; the others see "Game on!" straight away (realtime on `groups`) and
+  join with one tap. A group has one game at a time; when it finishes the group is free
+  again. If the owner leaves, the longest-standing member takes over; the last one out
+  deletes the group.
+- Joining a room or group from a link while signed out goes through sign-in and profile
+  setup, then back to the link.
+
+Tables, policies and RPCs: `supabase/migrations/20261120000000_profiles_groups.sql` and
+`20261120000100_group_game_status.sql`.
+
+### Sign in with Google
+
+Google sign-in needs an OAuth client from your Google account (the app can't make one for
+you):
+
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create a
+   project, set up the OAuth consent screen (External, add yourself as a test user), then
+   **Create credentials → OAuth client ID → Web application**.
+2. Under **Authorised redirect URIs** add `http://127.0.0.1:54321/auth/v1/callback`.
+3. Put the client ID and secret in `supabase/.env` as `GOOGLE_CLIENT_ID` and
+   `GOOGLE_CLIENT_SECRET`, then restart Supabase (`supabase stop`, then `supabase start …`).
+
+Local Google sign-in works on the Mac (web, or an iOS Simulator / Android emulator). A phone
+on Wi-Fi can't use it, because Google only sends people back to `127.0.0.1` or a real
+domain: use **Continue as test player** there until the backend is on a hosted Supabase
+project with a domain. The mobile apps come back from Google on
+`app.caughtya.caughtya://login-callback` (registered in `Info.plist` and
+`AndroidManifest.xml`, and allowed in `supabase/config.toml`).
+
+## Tests
+
+```bash
+flutter test
+```
+
+`test/backend_test.dart` also runs when `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are set:
+guest clients play rounds through the RPCs (scores checked against the Dart engine) and
+photo privacy is checked. The cleanup test also needs `SUPABASE_SECRET_KEY` (from
+`supabase status`) and `CLEANUP_SECRET` (from `supabase/.env`).
+
+## How it fits together
+
+| Path | What |
+|---|---|
+| `lib/game/rules.dart`, `scoring.dart` | The rules as pure Dart. The spec for the SQL (tests in `test/`) |
+| `lib/game/session_controller.dart` | Screen state. Online: sends events, re-reads on every change. Demo: runs locally |
+| `lib/data/room_repository.dart` | All Supabase calls (RPCs, reads, realtime) |
+| `supabase/migrations/…_temporary_rooms.sql` | Tables, row-level security, join/snap/lock-in/vote RPCs with server deadlines |
+| `supabase/migrations/…_phase_machine.sql` | `advance_phase`: round order, timers, author pick, roles, scoring, pause |
+| `supabase/migrations/…_photos.sql` | Storage rules for selfies and snap photos, photo RPCs |
+| `lib/media/photo.dart` | Resize to 1280 px JPEG; labelled test images for bots/debug |
+| `supabase/migrations/…_photo_cleanup.sql` | What to delete and when; pg_cron schedule |
+| `supabase/functions/cleanup-photos/` | Deletes the files through the Storage API, then expired rooms |
+| `supabase/migrations/…_album.sql` | Session titles (Ghost, Fall Guy, Mastermind, Photo of the Night) |
+| `lib/game/album.dart`, `lib/features/play/final_screen.dart` | Album model and the final screen |
+| `lib/media/album_export.dart` | Renders the cover and photo cards, shares or zips them |
+| `tool/bots.dart` | Bot players for testing (they upload selfies and photos too) |
+
+The server owns every deadline. Any phone whose countdown runs out calls
+`advance_phase(room, expected_phase)`; duplicates are no-ops. The host can skip timers.
+Secrets (roles, answers, lock-ins, the author) are hidden by row-level security until the reveal.
+
+## Photos
+
+Selfies and snaps are taken with the in-app camera, shrunk to 1280 px JPEG on the phone, and
+stored privately at `<room>/selfies/<player>.jpg` and `<room>/<snap>.jpg`. A snap's photo is
+readable exactly when its row is: by the snapper during the hunt, by the room after the reveal.
+The person in a photo (or its snapper) can remove it at the reveal; the file is deleted.
+
+Debug builds with no camera (desktop browser, simulator) use a labelled test image so the
+whole flow can be tested. Release builds ask for camera access instead.
+
+## Photo cleanup
+
+| When | What is deleted |
+|---|---|
+| Session ends | Selfie and every snap of a 16/17-year-old (R27), within seconds |
+| 24 h after a session ends | Every file of the room, then the room's rows (R28) |
+| 36 h after a room was created and never finished | Same |
+| Any time | Files of removed snaps, and files whose room is gone |
+
+Storage only allows deleting files through its API, so the database lists what to delete
+(`photos_to_delete`) and the `cleanup-photos` Edge Function deletes it. `pg_cron` calls the
+function every 15 minutes, and session end calls it straight away. Minors' photos are hidden
+from the moment the session ends, even before the file goes.
+
+**Hosted project setup (once):**
+
+```bash
+supabase functions deploy cleanup-photos
+```
+
+```bash
+supabase secrets set CLEANUP_SECRET=<random secret>
+```
+
+Then in the SQL editor:
+
+```sql
+select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/cleanup-photos', 'cleanup_url');
+select vault.create_secret('<same random secret>', 'cleanup_secret');
+```
+
+Until those are set the cleanup quietly does nothing.
+
+## Staying in the room
+
+The phone remembers its room. After a reload, crash or restart it signs back in with the same
+guest login (kept by Supabase) and opens the screen the room is on, with snaps, lock-in, answer
+and rules agreement restored from the server. While connected it re-reads on every realtime
+event, after the realtime channel reconnects, when the app comes back to the foreground, and
+every 10 s as a backstop. If the server can't be reached a "Reconnecting…" banner shows until it
+can. **Back home** on the final screen forgets the room.
+
+## Joining by QR
+
+The lobby QR holds a join link: `JOIN_BASE` + code if you build with
+`--dart-define=JOIN_BASE=https://your.domain/#/join/`, otherwise (on web) the address the app
+is served from, so phones on the same network can scan straight in. The scanner on the join
+screen accepts a link or a bare code and fills in the code. Without camera access it says so
+and the code can be typed.
+
+## Face hint
+
+After each snap, ML Kit checks the photo for a face on the phone (Android and iOS only; web
+skips it). No face doesn't block anything: the snap is marked unclear and gets a "?" at the
+reveal for the room to check. A selfie with no face found suggests a retake. iOS needs 15.5+
+for ML Kit; `ios/Podfile` and the Xcode project are set to that.
+
+## Album
+
+At the end of the session the final screen shows the podium, the titles (Champion from the
+scores on the phone; the rest from `session_titles` on the server), a "Photos of you" strip to
+review and remove from, and every kept photo grouped by round with its prompt and answer.
+Removed photos and photos of 16/17-year-olds never appear.
+
+**Save the album** renders a cover plus one 1080×1500 JPEG card per photo (prompt, answer,
+who's in it, who took it, a Photo of the Night badge) and opens the share sheet. Desktop
+browsers that can't share files get one zip instead.
+
+## Test on your phone
+
+Phone browsers only allow the camera on `https` pages, so the phone build is
+served over https from the Mac, on the same Wi-Fi. `tool/phone_server.py`
+serves the app and passes Supabase requests through on one address.
+
+Swap `192.168.100.68` for your Mac's Wi-Fi address (`ipconfig getifaddr en0`).
+
+1. Make a certificate once:
+
+   ```bash
+   mkdir -p .phone && openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout .phone/key.pem -out .phone/cert.pem -subj "/CN=Caught Ya local test" -addext "subjectAltName=IP:192.168.100.68,DNS:localhost" -addext "extendedKeyUsage=serverAuth"
+   ```
+
+2. Build the phone version:
+
+   ```bash
+   flutter build web --release -o build/web_phone --dart-define=SUPABASE_URL=https://192.168.100.68:8443 --dart-define=SUPABASE_PUBLISHABLE_KEY=<key> --dart-define=TEST_MODE=true
+   ```
+
+3. Start the server: `python3 tool/phone_server.py`
+4. On the phone, open `https://192.168.100.68:8443`. Safari warns the
+   connection isn't private (the certificate is self-made): tap
+   **Show Details**, then **visit this website**. Sign in with **Continue as test
+   player** (Google sign-in doesn't work over Wi-Fi, see above). Allow the camera.
+
+If the Mac asks whether Python may accept incoming connections, allow it.
+The certificate lives in `.phone/` and is gitignored.
+
+## Next
+
+1. Try the camera, QR scanner and face hint on a real Android phone and iPhone (none of the
+   native builds have been run yet). Dispute a tag at the reveal (R16).
+2. Bodyguard protect picker (R36).
+3. Rejoin from a *different* device: now possible with a Google login, but the app only
+   looks for a room saved on this device. Look up the user's open room on the server instead.
+4. Put the backend on a hosted Supabase project with a domain, so Google sign-in works on
+   phones.
+5. `test/backend_test.dart`'s realtime test sometimes fails when the whole suite runs (passes
+   on its own).

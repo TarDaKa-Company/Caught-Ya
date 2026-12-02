@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Caught Ya poster 1</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .bgshape { position: absolute; right: -120px; top: -80px; width: 820px; height: 900px; border-radius: 50%; background: var(--bg-deep); }
+  .left { position: absolute; left: 80px; top: 92px; width: 470px; }
+  h1 { font-size: 118px; line-height: .95; margin-top: 26px; }
+  h1 .ya { font-size: 104px; margin-top: 10px; }
+  .tag { font-size: 25px; font-weight: 800; line-height: 1.35; margin-top: 34px; color: var(--ink); }
+  .sub { font-size: 18px; font-weight: 600; line-height: 1.5; margin-top: 14px; color: var(--ink-soft); }
+  .pills { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+  .pill { border: 3px solid var(--ink); border-radius: 999px; padding: 8px 16px; font-weight: 800; font-size: 15px; box-shadow: 0 4px 0 var(--ink); }
+  .p1 { left: 560px; top: 120px; transform: rotate(-7deg); }
+  .p2 { left: 760px; top: 80px; z-index: 2; transform: scale(1.06); }
+  .p3 { left: 960px; top: 130px; transform: rotate(7deg); }
+  .sticker { position: absolute; z-index: 4; font-size: 30px; padding: 10px 22px; border-radius: 16px; border: 3.5px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
+</style>
+</head>
+<body>
+  <div class="bgshape"></div>
+
+  <div class="confetti" style="left:520px;top:70px;background:var(--pink);transform:rotate(25deg)"></div>
+  <div class="confetti" style="left:1210px;top:620px;background:var(--yellow);transform:rotate(-30deg)"></div>
+  <div class="confetti" style="left:45px;top:640px;background:var(--lilac);transform:rotate(40deg)"></div>
+  <div class="dot" style="left:1180px;top:60px;width:26px;height:26px;background:var(--teal)"></div>
+  <div class="dot" style="left:600px;top:690px;width:20px;height:20px;background:var(--pink)"></div>
+
+  <div class="left">
+    <span class="chip">A party photo game</span>
+    <h1 class="display">Caught<br><span class="ya">Ya!</span></h1>
+    <p class="tag">One anonymous answer. Find who wrote it by snapping your friends.</p>
+    <p class="sub">A party game for real-life hangouts. Everyone plays on their own phone, and every photo is wiped from the server within a day.</p>
+    <div class="pills">
+      <span class="pill" style="background:var(--pink)">4–10 players</span>
+      <span class="pill" style="background:var(--yellow)">Secret roles</span>
+      <span class="pill" style="background:#fff">iOS · Android · Web</span>
+    </div>
+  </div>
+
+  <div class="phone p1"><div class="screen"><img class="shot" src="screens/lobby.png"></div></div>
+  <div class="phone p2"><div class="screen"><img class="shot" src="screens/reveal.png"></div></div>
+  <div class="phone p3"><div class="screen"><img class="shot" src="screens/final.png"></div></div>
+
+  <div class="sticker display" style="left:700px;top:600px;background:var(--yellow);transform:rotate(-6deg)">It was Mei!</div>
+</body>
+</html>
