@@ -2,6 +2,9 @@
 
 In-person party photo game. Flutter (Android, iPhone, web) + Supabase.
 
+**Live test version:** https://melodious-basbousa-419bfb.netlify.app (sign up with any email
+and a password of 8+ characters; a game needs 4+ players in the same place).
+
 ## Run
 
 **Demo mode** (no backend; one phone vs simulated players):
@@ -14,7 +17,7 @@ flutter run -d chrome
 create the local cleanup secret and seed (both are git-ignored):
 
 ```bash
-S=$(openssl rand -hex 24); printf 'CLEANUP_SECRET=%s\nGOOGLE_CLIENT_ID=\nGOOGLE_CLIENT_SECRET=\n' "$S" > supabase/.env; printf "select vault.create_secret('http://kong:8000/functions/v1/cleanup-photos', 'cleanup_url');\nselect vault.create_secret('%s', 'cleanup_secret');\n" "$S" > supabase/seed.sql
+S=$(openssl rand -hex 24); printf 'CLEANUP_SECRET=%s\n' "$S" > supabase/.env; printf "select vault.create_secret('http://kong:8000/functions/v1/cleanup-photos', 'cleanup_url');\nselect vault.create_secret('%s', 'cleanup_secret');\n" "$S" > supabase/seed.sql
 ```
 
 ```bash
@@ -28,11 +31,6 @@ flutter run -d chrome --web-port 8765 --dart-define=SUPABASE_URL=http://127.0.0.
 Add `--dart-define=TEST_MODE=true` to a release or web build to get **Continue as test
 player** on the sign-in screen and test photos when there's no camera (debug builds always
 have both).
-
-Add `--dart-define=GOOGLE_SIGN_IN=false` while the Google keys in `supabase/.env` are empty:
-the sign-in screen then hides the Google button and makes the test player the main button.
-Pages opened by a Wi-Fi address (like the phone link) always hide it, because Google only
-returns sign-ins to localhost or a real domain.
 
 Fill a room from one device with bot players:
 
@@ -56,8 +54,11 @@ SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_PUBLISHABLE_KEY=<key> dart run tool
 
 ## Accounts and groups
 
-- **Sign in with Google.** Everyone signs in before playing. Debug and `TEST_MODE` builds
-  also offer **Continue as test player** (an anonymous login).
+- **Email and password.** Everyone signs in before playing (**New here? Create an account**
+  on the sign-in screen; passwords need 8+ characters). Email confirmation is off on the
+  hosted project, because Supabase's built-in email only sends a few emails an hour. There's
+  no "Forgot password" yet: reset or delete the user in Supabase → Authentication → Users.
+  Debug and `TEST_MODE` builds also offer **Continue as test player** (an anonymous login).
 - **Profile:** name and selfie, set once after the first sign-in and editable from the
   avatar on the home screen. Each room still gets its own copy of the selfie, so the room
   photo rules and cleanup are unchanged. Profile selfies live in the private `profiles`
@@ -72,25 +73,6 @@ SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_PUBLISHABLE_KEY=<key> dart run tool
 
 Tables, policies and RPCs: `supabase/migrations/20261120000000_profiles_groups.sql` and
 `20261120000100_group_game_status.sql`.
-
-### Sign in with Google
-
-Google sign-in needs an OAuth client from your Google account (the app can't make one for
-you):
-
-1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create a
-   project, set up the OAuth consent screen (External, add yourself as a test user), then
-   **Create credentials → OAuth client ID → Web application**.
-2. Under **Authorised redirect URIs** add `http://127.0.0.1:54321/auth/v1/callback`.
-3. Put the client ID and secret in `supabase/.env` as `GOOGLE_CLIENT_ID` and
-   `GOOGLE_CLIENT_SECRET`, then restart Supabase (`supabase stop`, then `supabase start …`).
-
-Local Google sign-in works on the Mac (web, or an iOS Simulator / Android emulator). A phone
-on Wi-Fi can't use it, because Google only sends people back to `127.0.0.1` or a real
-domain: use **Continue as test player** there until the backend is on a hosted Supabase
-project with a domain. The mobile apps come back from Google on
-`app.caughtya.caughtya://login-callback` (registered in `Info.plist` and
-`AndroidManifest.xml`, and allowed in `supabase/config.toml`).
 
 ## Tests
 
@@ -227,19 +209,63 @@ Swap `192.168.100.68` for your Mac's Wi-Fi address (`ipconfig getifaddr en0`).
 4. On the phone, open `https://192.168.100.68:8443`. Safari warns the
    connection isn't private (the certificate is self-made): tap
    **Show Details**, then **visit this website**. Sign in with **Continue as test
-   player** (Google sign-in doesn't work over Wi-Fi, see above). Allow the camera.
+   player**, or create an email account. Allow the camera.
 
 If the Mac asks whether Python may accept incoming connections, allow it.
 The certificate lives in `.phone/` and is gitignored.
 
+## Live version (hosted)
+
+| What | Where |
+|---|---|
+| Backend | Supabase project **Caught-Ya** (ref `pewutpjdcxqhxxdzneeu`) in the TarDaKa org |
+| Web app | Netlify site `melodious-basbousa-419bfb` (public) |
+| Photo cleanup | `cleanup-photos` Edge Function, `CLEANUP_SECRET` set, Vault entries set, pg_cron every 15 min |
+
+Only the Caught-Ya project. The org's other project belongs to a different app: never push
+these migrations there. Check before any remote change:
+
+```bash
+supabase projects list
+```
+
+**Database changes:** add a new file in `supabase/migrations/`, then:
+
+```bash
+supabase link --project-ref pewutpjdcxqhxxdzneeu
+```
+
+```bash
+supabase db push --remote
+```
+
+**Edge Function changes** (`--use-api` builds it on Supabase, so Docker isn't needed):
+
+```bash
+supabase functions deploy cleanup-photos --use-api
+```
+
+**Web app update:** build with the hosted URL and the project's publishable key (Supabase →
+Project Settings → API Keys; it's public, it ships in the page):
+
+```bash
+flutter build web --release -o build/web_live --dart-define=SUPABASE_URL=https://pewutpjdcxqhxxdzneeu.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable key>
+```
+
+Then zip the *contents* of `build/web_live` and drag the zip onto the site's **Deploys** page
+in Netlify. Each production deploy uses 15 of the free plan's 300 monthly credits. Connecting
+Netlify to this GitHub repo would make it automatic.
+
 ## Next
 
-1. Try the camera, QR scanner and face hint on a real Android phone and iPhone (none of the
-   native builds have been run yet). Dispute a tag at the reveal (R16).
-2. Bodyguard protect picker (R36).
-3. Rejoin from a *different* device: now possible with a Google login, but the app only
-   looks for a room saved on this device. Look up the user's open room on the server instead.
-4. Put the backend on a hosted Supabase project with a domain, so Google sign-in works on
-   phones.
-5. `test/backend_test.dart`'s realtime test sometimes fails when the whole suite runs (passes
+1. Play a full game on real phones with the live link: camera, snaps, QR join, reveal,
+   album. Fix whatever testers report.
+2. **Forgot password** (needs a custom SMTP sender in Supabase, since the built-in one only
+   sends a few emails an hour).
+3. Try the native Android and iPhone builds (camera, QR scanner, face hint); none have run
+   yet. Dispute a tag at the reveal (R16).
+4. Bodyguard protect picker (R36).
+5. Rejoin from a *different* device: the app only looks for a room saved on this device.
+   Look up the user's open room on the server instead.
+6. `test/backend_test.dart`'s realtime test sometimes fails when the whole suite runs (passes
    on its own).
